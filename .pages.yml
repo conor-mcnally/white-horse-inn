@@ -4,14 +4,14 @@
 
 media:
   - name: photos
-    label: Photos
+    label: "Storage: photos"
     input: images
     output: /images
     extensions: [jpg, jpeg, png, webp, gif]
     rename: safe
     maxsize: 8MB
   - name: menus
-    label: Menu PDFs
+    label: "Storage: menu files"
     input: menus
     output: /menus
     extensions: [pdf, jpg, jpeg, png]
