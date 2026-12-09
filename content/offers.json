@@ -1,12 +1,37 @@
 {
   "white_horse": [
-    { "when": "Every day", "headline": "15% off takeaway", "details": "Takeaway orders from our All Day Menu." },
-    { "when": "Sundays", "headline": "Sunday roasts", "details": "Our All Day Menu, plus traditional Sunday roasts." },
-    { "when": "Sundays before 4pm", "headline": "Kids eat free", "details": "On Sunday takeaways before 4pm. The 15% takeaway discount can't be combined with Kids Eat Free." }
+    {
+      "when": "Every day",
+      "headline": "15% off takeaway",
+      "details": "Takeaway orders from our All Day Menu."
+    },
+    {
+      "when": "Sundays",
+      "headline": "Sunday roasts",
+      "details": "Our All Day Menu, plus traditional Sunday roasts."
+    },
+    {
+      "when": "Sundays before 4pm",
+      "headline": "Kids eat free",
+      "details": "On Sunday takeaways before 4pm. The 15% takeaway discount can't be combined with Kids Eat Free."
+    }
   ],
   "flaming_crust": [
-    { "when": "Every Wednesday", "headline": "£10 pizzas", "details": "Every pizza is £10, eat in or take away." },
-    { "when": "Thursday evenings", "headline": "2 for £20", "details": "Two takeaway pizzas for £20." },
-    { "when": "Every Thursday", "headline": "Kids eat free", "details": "Eat in only. One free kids' meal per paying adult." }
-  ]
+    {
+      "when": "Every Wednesday",
+      "headline": "£10 pizzas",
+      "details": "Every pizza is £10, eat in or take away."
+    },
+    {
+      "when": "Thursday evenings",
+      "headline": "2 for £20",
+      "details": "Two takeaway pizzas for £20."
+    },
+    {
+      "when": "Every Thursday",
+      "headline": "Kids eat free",
+      "details": "Eat in only. One free kids' meal per paying adult."
+    }
+  ],
+  "no55": []
 }

@@ -168,6 +168,32 @@ content:
             label: Details
             type: text
 
+      - name: no55
+        label: No.55 offers
+        description: Shown on the No.55 page. While this list is empty, the page has no offers section at all. Press **Add an entry** to add one.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{when}: {headline}'
+        fields:
+          - name: when
+            label: When
+            description: e.g. "Mon – Thu, 5pm – 7pm" or "Every Friday"
+            type: string
+            required: true
+          - name: headline
+            label: Headline
+            description: Keep it short, e.g. "Cocktail happy hour"
+            type: string
+            required: true
+            options:
+              maxlength: 30
+          - name: details
+            label: Details
+            description: e.g. "2 for £15 on house cocktails, walk-ins only."
+            type: text
+
   - name: hours
     label: Opening hours
     type: file

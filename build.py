@@ -173,6 +173,20 @@ def render_menu_cards(menus):
     return "\n".join(c for c in cards if c)
 
 
+NO55_OFFERS = """<section class="section bg-green">
+  <div class="wrap">
+    <div class="center narrow reveal" style="margin-bottom:44px">
+      <span class="eyebrow">At No.55</span>
+      <h2>Offers</h2>
+    </div>
+    <div class="offers">
+{offers}
+    </div>
+  </div>
+</section>
+"""
+
+
 def render_offers(offers):
     out = []
     for o in offers or []:
@@ -236,8 +250,11 @@ def build():
         tokens["hours_text:" + key] = render_hours_text(hours.get(key))
     for key in ("flaming_crust", "no55_food", "no55_drinks", "whats_on"):
         tokens["menu:" + key] = esc(url(menus.get(key)) or "menus.html")
-    for key in ("white_horse", "flaming_crust"):
+    for key in ("white_horse", "flaming_crust", "no55"):
         tokens["offers:" + key] = render_offers(offers.get(key))
+    # No.55 has no offers yet, so its whole section only appears once one is added in the admin.
+    tokens["offers_section:no55"] = (NO55_OFFERS.format(offers=tokens["offers:no55"])
+                                     if tokens["offers:no55"] else "")
 
     head = (SRC / "layout" / "head.html").read_text(encoding="utf-8")
     foot = (SRC / "layout" / "foot.html").read_text(encoding="utf-8")
