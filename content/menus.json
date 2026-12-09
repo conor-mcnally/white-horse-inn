@@ -1,8 +1,13 @@
 {
   "seasonal": [
-    { "title": "Christmas Menu 2026", "note": "Festive dining & parties", "pdf": "/menus/the-white-horse-christmas-menu-2026.pdf", "highlight": true }
+    {
+      "title": "Christmas Menu 2026",
+      "pdf": "/menus/the-white-horse-christmas-menu-2026.pdf",
+      "note": "Festive dining & parties",
+      "highlight": true
+    }
   ],
-  "all_day": "/menus/twh-menu-nov-26.pdf",
+  "all_day": "/menus/all-day-menu-jan-2027.pdf",
   "gluten_free": "/menus/gf-nov-2026.pdf",
   "cocktails": "/menus/cocktail-menu.pdf",
   "wine_list": "/menus/the-white-horse-wine-list-2026.pdf",
