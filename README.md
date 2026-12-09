@@ -23,9 +23,18 @@ When the owner saves in Pages CMS, it commits to GitHub. GitHub Actions runs `py
 python3 build.py --serve     # build, then preview at http://localhost:8000
 ```
 
-Python 3 only, nothing to install. Edit the files in `src/`, `css/`, `js/` or `content/`, never `_site/`, which is rebuilt every time.
+Python 3.9 or newer, nothing to install. Edit the files in `src/`, `css/`, `js/` or `content/`, never `_site/`, which is rebuilt every time.
 
 Placeholders like `{{menu_cards}}` in `src/` are filled from `content/` by `build.py`. A mistyped placeholder stops the build with an error, so a broken page never goes live. If a menu PDF or photo is missing, the build prints a warning and leaves that link out.
+
+## Security
+
+- **Text is made safe:** everything from `content/` is escaped before it goes into a page, so text typed into the admin can't add code to the site.
+- **Uploads are restricted:** links are only made to files inside `images/` or `menus/` of a safe type (PDF, JPG, PNG, WebP, GIF). Anything else (SVG, HTML, `javascript:` links, paths outside those folders) is left out with a warning, and unsafe files in the upload folders are never published. The admin's upload boxes only accept those types too.
+- **Content-Security-Policy:** a policy tag on every page lets browsers run scripts only from this site, and load only Google Fonts and the Google Maps embed from elsewhere. GitHub Pages can't send custom security headers, so the policy is set in the page itself. Preview locally with `--serve`, because opening the files straight from disk may break under the policy.
+- **Pinned actions:** the deploy workflow uses GitHub Actions pinned to exact commits, and Dependabot (`.github/dependabot.yml`) opens a monthly pull request when one has an update.
+- **Protected main branch:** a ruleset on `main` blocks force-pushes and deletion. Normal pushes and admin saves still work.
+- **Accounts:** the real risk is someone getting into an account. Use two-factor authentication (2FA) on your GitHub account, on the owner's email (it's his admin login), and on the domain registrar. When connecting Pages CMS, give its GitHub app access to **this repo only**.
 
 ## Hosting
 
@@ -38,7 +47,7 @@ The workflow runs `python3 build.py --preview`. That adds a "Concept redesign: n
 1. **Pages CMS:** go to <https://app.pagescms.org>, sign in with GitHub, install the Pages CMS GitHub app on this repo, and open the project.
 2. **Invite the owner:** in Pages CMS, go to *Collaborators → Invite collaborator* and enter the owner's email. The owner signs in with that email address and doesn't need a GitHub account.
 3. **Remove `--preview`** from `.github/workflows/deploy.yml` and push.
-4. **Domain:** in the repo's *Settings → Pages → Custom domain*, enter `www.whitehorsesaintfield.com`, add the DNS records GitHub shows you at the domain registrar, and tick *Enforce HTTPS*. Once it's working, cancel Squarespace. If the domain was bought through Squarespace, transfer it to another registrar first.
+4. **Domain:** in the repo's *Settings → Pages → Custom domain*, enter `www.whitehorsesaintfield.com`, add the DNS records GitHub shows you at the domain registrar, and tick *Enforce HTTPS*. Leave the email (MX/TXT) records untouched. Keep Squarespace for 2–3 weeks as a fallback, then cancel the website plan, but not the domain if it's registered there.
 
 ## Owner's guide: updating the website
 
@@ -46,8 +55,9 @@ Go to **whitehorsesaintfield.com/admin** and sign in with your email.
 
 | To… | Open | Then |
 |---|---|---|
-| Put up a new menu | **Menus** | Open the menu, click the PDF, upload the new one, **Save** |
-| Add a menu (e.g. Valentine's) | **Menus** | **Add an entry** under White Horse menus, fill it in, **Save** |
+| Replace a menu | **Menus** | Find that menu's upload box (e.g. *White Horse: All Day Menu*), upload the new PDF or photo, **Save** |
+| Add a seasonal menu (e.g. Valentine's) | **Menus** | Under *Seasonal & extra menus*, press **Add an entry**, type the name, upload the file, **Save** |
+| Take a seasonal menu down | **Menus** | Remove it from *Seasonal & extra menus*, **Save** |
 | Change an offer | **Offers** | Edit, add or remove an offer, **Save** |
 | Change opening hours | **Opening hours** | Edit the days and times, **Save** |
 | Post a notice (e.g. closures) | **Announcement banner** | Type the message, switch on **Show the banner**, **Save**. Switch it off afterwards |

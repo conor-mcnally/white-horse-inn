@@ -1,0 +1,8 @@
+# Opens a pull request when a GitHub Action used by the deploy workflow has an update,
+# so versions stay locked to exact commits but don't go stale. Review, then merge.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

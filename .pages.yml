@@ -7,14 +7,14 @@ media:
     label: Photos
     input: images
     output: /images
-    categories: [image]
+    extensions: [jpg, jpeg, png, webp, gif]
     rename: safe
     maxsize: 8MB
   - name: menus
     label: Menu PDFs
     input: menus
     output: /menus
-    extensions: [pdf]
+    extensions: [pdf, jpg, jpeg, png]
     rename: safe
     maxsize: 20MB
 
@@ -24,66 +24,95 @@ content:
     type: file
     path: content/menus.json
     fields:
-      - name: white_horse
-        label: White Horse menus
-        description: The menus shown on the Menus page, in this order. Upload the new PDF to replace an old one.
+      - name: seasonal
+        label: Seasonal & extra menus
+        description: Christmas, Valentine's, Kids menu and so on. These show first on the Menus page. Press **Add an entry** for a new one, or remove one when it's finished.
         type: object
         list:
           collapsible:
-            collapsed: true
+            collapsed: false
             summary: '{title}'
         fields:
           - name: title
             label: Menu name
+            description: e.g. "Christmas Menu 2026"
             type: string
             required: true
-          - name: note
-            label: Short description
-            description: One short line, e.g. "Served every day"
-            type: string
-            options:
-              maxlength: 40
           - name: pdf
-            label: Menu PDF
+            label: Menu file
+            description: The PDF (or a photo of the menu).
             type: file
             required: true
             options:
               media: menus
-              extensions: [pdf]
+              extensions: [pdf, jpg, jpeg, png]
+          - name: note
+            label: Short description (optional)
+            description: One short line, e.g. "Festive dining & parties"
+            type: string
+            options:
+              maxlength: 40
           - name: highlight
-            label: Highlight this menu
-            description: Shows it in dark green so it stands out, e.g. the Christmas menu.
+            label: Make it stand out
+            description: Shows it in dark green at the top of the Menus page.
             type: boolean
-            default: false
+            default: true
+      - name: all_day
+        label: "White Horse: All Day Menu"
+        description: To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
+        type: file
+        options:
+          media: menus
+          extensions: [pdf, jpg, jpeg, png]
+      - name: gluten_free
+        label: "White Horse: Gluten Intolerance Menu"
+        description: To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
+        type: file
+        options:
+          media: menus
+          extensions: [pdf, jpg, jpeg, png]
+      - name: cocktails
+        label: "White Horse: Cocktails"
+        description: To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
+        type: file
+        options:
+          media: menus
+          extensions: [pdf, jpg, jpeg, png]
+      - name: wine_list
+        label: "White Horse: Wine List"
+        description: To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
+        type: file
+        options:
+          media: menus
+          extensions: [pdf, jpg, jpeg, png]
       - name: flaming_crust
-        label: Flaming Crust menu
+        label: "Flaming Crust: Pizza Menu"
+        description: To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
         type: file
-        required: true
         options:
           media: menus
-          extensions: [pdf]
+          extensions: [pdf, jpg, jpeg, png]
       - name: no55_food
-        label: No.55 food menu
+        label: "No.55: Food Menu"
+        description: To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
         type: file
-        required: true
         options:
           media: menus
-          extensions: [pdf]
+          extensions: [pdf, jpg, jpeg, png]
       - name: no55_drinks
-        label: No.55 drinks list
+        label: "No.55: Drinks List"
+        description: To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
         type: file
-        required: true
         options:
           media: menus
-          extensions: [pdf]
+          extensions: [pdf, jpg, jpeg, png]
       - name: whats_on
-        label: What's On (events PDF)
-        description: Linked from the What's On tile on the homepage.
+        label: "What's On (events)"
+        description: Linked from the What's On tile on the homepage. To change it, upload the new PDF (or photo of the menu) here, then press **Save**.
         type: file
-        required: true
         options:
           media: menus
-          extensions: [pdf]
+          extensions: [pdf, jpg, jpeg, png]
 
   - name: offers
     label: Offers

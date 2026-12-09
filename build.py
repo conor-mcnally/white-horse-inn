@@ -28,6 +28,21 @@ CMS_URL = "https://app.pagescms.org"
 OFFICIAL_SITE = "https://www.whitehorsesaintfield.com"
 PREVIEW = "--preview" in sys.argv
 
+# Where the owner's uploads live, and the only file types the site will link to.
+UPLOAD_DIRS = ["images", "menus"]
+SAFE_UPLOAD_TYPES = {".pdf", ".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+# The regular menus, each with its own upload box in the admin: (content key, title, description).
+REGULAR_MENUS = [
+    ("all_day", "All Day Menu", "Served every day"),
+    ("gluten_free", "Gluten Intolerance Menu", "Gluten-free dishes"),
+    ("cocktails", "Cocktails", "Classics & house creations"),
+    ("wine_list", "Wine List", "By the glass & bottle"),
+    ("flaming_crust", "The Flaming Crust", "Wood-fired pizza menu"),
+    ("no55_food", "No.55 Food", "Small plates to share"),
+    ("no55_drinks", "No.55 Drinks", "Cocktails, wine & beer"),
+]
+
 PAGES = {
     "index": ("The White Horse Inn | Saintfield, Co Down",
               "Historic inn in the heart of Saintfield, home to a gastro pub and restaurant, the Flaming Crust wood-fired pizzeria and No.55 cocktail bar.", ""),
@@ -72,8 +87,16 @@ def url(path):
         return path
     local = path.lstrip("/")
     page = local.split("#")[0]
-    is_page = page.endswith(".html") and page[:-5] in PAGES
-    if not is_page and not (ROOT / local).exists():
+    if page.endswith(".html") and page[:-5] in PAGES:
+        return local
+    # Uploaded files: only from the upload folders, and only safe types.
+    # (An SVG or HTML file could carry a script, so those are never linked.)
+    target = (ROOT / local).resolve()
+    in_uploads = any(target.is_relative_to(ROOT / d) for d in UPLOAD_DIRS)
+    if not in_uploads or target.suffix.lower() not in SAFE_UPLOAD_TYPES:
+        warnings.append("not an allowed upload, link left out: " + path)
+        return ""
+    if not target.is_file():
         # Leave the link out rather than publish one that goes nowhere.
         warnings.append("file not found, link left out: " + path)
         return ""
@@ -134,19 +157,19 @@ def menu_card(title, note, pdf, highlight=False):
     href = url(pdf)
     if not href or not str(title or "").strip():
         return ""
+    badge = "PDF" if href.lower().endswith(".pdf") else "View"
     return (
         '      <a class="menu-card{} reveal" href="{}" target="_blank" rel="noopener">\n'
-        '        <div><h3>{}</h3><small>{}</small></div><span class="pdf">PDF</span>\n'
-        "      </a>".format(" feature" if highlight else "", esc(href), esc(title), esc(note))
+        '        <div><h3>{}</h3><small>{}</small></div><span class="pdf">{}</span>\n'
+        "      </a>".format(" feature" if highlight else "", esc(href), esc(title), esc(note), badge)
     )
 
 
 def render_menu_cards(menus):
+    # Seasonal and extra menus (Christmas etc.) first, then the regular menus.
     cards = [menu_card(m.get("title"), m.get("note"), m.get("pdf"), bool(m.get("highlight")))
-             for m in menus.get("white_horse") or []]
-    cards.append(menu_card("The Flaming Crust", "Wood-fired pizza menu", menus.get("flaming_crust")))
-    cards.append(menu_card("No.55 Food", "Small plates to share", menus.get("no55_food")))
-    cards.append(menu_card("No.55 Drinks", "Cocktails, wine & beer", menus.get("no55_drinks")))
+             for m in menus.get("seasonal") or []]
+    cards += [menu_card(title, note, menus.get(key)) for key, title, note in REGULAR_MENUS]
     return "\n".join(c for c in cards if c)
 
 
@@ -240,9 +263,15 @@ def build():
         page = re.sub(r"\{\{([a-z0-9_:]+)\}\}", fill, page)
         (OUT / (slug + ".html")).write_text(page, encoding="utf-8")
 
+    def unsafe_uploads(folder, names):
+        # Never publish anything from the upload folders except safe file types.
+        skipped = [n for n in names if (Path(folder) / n).is_file() and Path(n).suffix.lower() not in SAFE_UPLOAD_TYPES]
+        warnings.extend("not published (unsafe file type): " + str(Path(folder, n).relative_to(ROOT)) for n in skipped)
+        return skipped
+
     for d in STATIC_DIRS:
         if (ROOT / d).exists():
-            shutil.copytree(ROOT / d, OUT / d)
+            shutil.copytree(ROOT / d, OUT / d, ignore=unsafe_uploads if d in UPLOAD_DIRS else None)
 
     # /admin sends the owner to Pages CMS, where they sign in and edit content.
     (OUT / "admin").mkdir()

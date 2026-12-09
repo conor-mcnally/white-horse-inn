@@ -1,11 +1,11 @@
 {
-  "white_horse": [
-    { "title": "Christmas Menu 2026", "note": "Festive dining & parties", "pdf": "/menus/the-white-horse-christmas-menu-2026.pdf", "highlight": true },
-    { "title": "All Day Menu", "note": "Served every day", "pdf": "/menus/twh-menu-nov-26.pdf", "highlight": false },
-    { "title": "Gluten Intolerance Menu", "note": "Gluten-free dishes", "pdf": "/menus/gf-nov-2026.pdf", "highlight": false },
-    { "title": "Cocktails", "note": "Classics & house creations", "pdf": "/menus/cocktail-menu.pdf", "highlight": false },
-    { "title": "Wine List", "note": "By the glass & bottle", "pdf": "/menus/the-white-horse-wine-list-2026.pdf", "highlight": false }
+  "seasonal": [
+    { "title": "Christmas Menu 2026", "note": "Festive dining & parties", "pdf": "/menus/the-white-horse-christmas-menu-2026.pdf", "highlight": true }
   ],
+  "all_day": "/menus/twh-menu-nov-26.pdf",
+  "gluten_free": "/menus/gf-nov-2026.pdf",
+  "cocktails": "/menus/cocktail-menu.pdf",
+  "wine_list": "/menus/the-white-horse-wine-list-2026.pdf",
   "flaming_crust": "/menus/the-flaming-crust-menu-april-26.pdf",
   "no55_food": "/menus/no55-festive-menu.pdf",
   "no55_drinks": "/menus/no55-drinks-list-dec26.pdf",
