@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Build the White Horse Inn website.
+
+Reads the page templates in src/ and the editable content in content/*.json
+(the files the owner changes through Pages CMS), and writes the finished site
+to _site/. Uses only the Python standard library.
+
+    python3 build.py            build into _site/
+    python3 build.py --serve    build, then preview at http://localhost:8000
+    python3 build.py --preview  concept-preview build: a "not the official website"
+                                strip on every page and hidden from search engines.
+                                Used by the GitHub Pages copy until the owner approves it.
+"""
+
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+CONTENT = ROOT / "content"
+OUT = ROOT / "_site"
+STATIC_DIRS = ["css", "js", "images", "menus"]
+CMS_URL = "https://app.pagescms.org"
+OFFICIAL_SITE = "https://www.whitehorsesaintfield.com"
+PREVIEW = "--preview" in sys.argv
+
+PAGES = {
+    "index": ("The White Horse Inn | Saintfield, Co Down",
+              "Historic inn in the heart of Saintfield, home to a gastro pub and restaurant, the Flaming Crust wood-fired pizzeria and No.55 cocktail bar.", ""),
+    "about": ("About Us | The White Horse Inn, Saintfield",
+              "Award-winning real ale pub and sixty-seat restaurant in Saintfield, Co Down. Our story and frequently asked questions.", ""),
+    "menus": ("Menus | The White Horse Inn, Saintfield",
+              "All day menu, Christmas menu, gluten-free menu, cocktails and wine list at the White Horse Inn, Saintfield.", ""),
+    "flaming-crust": ("The Flaming Crust | Wood-fired Pizza, Saintfield",
+                      "Wood-fired pizza in the basement of the White Horse Inn, Saintfield. Midweek pizza offers, eat in or take away.", "theme-crust"),
+    "no55": ("No.55 | Cocktails & Small Plates, Saintfield",
+             "No.55 at the White Horse Inn: a relaxed cocktail bar serving small sharing plates. Walk-ins only.", "theme-no55"),
+    "gallery": ("Gallery | The White Horse Inn, Saintfield",
+                "Photos of the White Horse Inn, our food, the Flaming Crust and No.55.", ""),
+    "contact": ("Contact Us | The White Horse Inn, Saintfield",
+                "Find the White Horse Inn at 49-53 Main Street, Saintfield, BT24 7AB. Call (028) 9751 1143.", ""),
+}
+
+HOURS_LABELS = {
+    "bar": "The Bar",
+    "restaurant": "Restaurant",
+    "flaming_crust": "The Flaming Crust",
+    "no55": "No.55",
+}
+
+warnings = []
+
+
+def esc(value):
+    return html.escape(str(value or "").strip(), quote=True)
+
+
+def url(path):
+    """Turn a CMS path like /menus/x.pdf into a link that works from any page.
+
+    Every page sits at the site root, so a relative link works both on the
+    live site and when a page is opened straight from disk.
+    """
+    path = str(path or "").strip()
+    if not path:
+        return ""
+    if re.match(r"^(https?:)?//", path) or path.startswith(("mailto:", "tel:")):
+        return path
+    local = path.lstrip("/")
+    page = local.split("#")[0]
+    is_page = page.endswith(".html") and page[:-5] in PAGES
+    if not is_page and not (ROOT / local).exists():
+        # Leave the link out rather than publish one that goes nowhere.
+        warnings.append("file not found, link left out: " + path)
+        return ""
+    return local
+
+
+def load(name):
+    with open(CONTENT / (name + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def rows(entries):
+    """Opening-hours rows that have both days and times filled in."""
+    return [r for r in (entries or []) if str(r.get("days", "")).strip() and str(r.get("times", "")).strip()]
+
+
+# ---------- Renderers: one per kind of editable content ----------
+
+def render_hours_dl(entries):
+    items = "".join("<dt>{}</dt><dd>{}</dd>".format(esc(r["days"]), esc(r["times"])) for r in rows(entries))
+    return "<dl>{}</dl>".format(items)
+
+
+def render_hours_text(entries):
+    return " · ".join("{} {}".format(esc(r["days"]), esc(r["times"])) for r in rows(entries))
+
+
+def render_hours_cards(hours):
+    cards = []
+    for key, label in HOURS_LABELS.items():
+        extra = '\n        <p class="note" style="margin-top:12px">Walk-ins only, no booking needed.</p>' if key == "no55" else ""
+        cards.append(
+            '      <div class="hours-card reveal">\n'
+            "        <h3>{}</h3>\n        {}{}\n      </div>".format(label, render_hours_dl(hours.get(key)), extra)
+        )
+    return "\n".join(cards)
+
+
+def render_footer_hours(hours):
+    out = []
+    for key in ("bar", "restaurant", "no55"):
+        lines = "<br>".join("{} {}".format(esc(r["days"]), esc(r["times"])) for r in rows(hours.get(key)))
+        if lines:
+            out.append("          <dt>{}</dt><dd>{}</dd>".format(HOURS_LABELS[key].replace("The ", ""), lines))
+    return "\n".join(out)
+
+
+def render_contact_hours(hours):
+    out = []
+    for key, label in (("bar", "Bar"), ("restaurant", "Food"), ("no55", "No.55")):
+        text = render_hours_text(hours.get(key))
+        if text:
+            out.append('        <li><span class="k">{}</span><span>{}</span></li>'.format(label, text))
+    return "\n".join(out)
+
+
+def menu_card(title, note, pdf, highlight=False):
+    href = url(pdf)
+    if not href or not str(title or "").strip():
+        return ""
+    return (
+        '      <a class="menu-card{} reveal" href="{}" target="_blank" rel="noopener">\n'
+        '        <div><h3>{}</h3><small>{}</small></div><span class="pdf">PDF</span>\n'
+        "      </a>".format(" feature" if highlight else "", esc(href), esc(title), esc(note))
+    )
+
+
+def render_menu_cards(menus):
+    cards = [menu_card(m.get("title"), m.get("note"), m.get("pdf"), bool(m.get("highlight")))
+             for m in menus.get("white_horse") or []]
+    cards.append(menu_card("The Flaming Crust", "Wood-fired pizza menu", menus.get("flaming_crust")))
+    cards.append(menu_card("No.55 Food", "Small plates to share", menus.get("no55_food")))
+    cards.append(menu_card("No.55 Drinks", "Cocktails, wine & beer", menus.get("no55_drinks")))
+    return "\n".join(c for c in cards if c)
+
+
+def render_offers(offers):
+    out = []
+    for o in offers or []:
+        if not str(o.get("headline", "")).strip():
+            continue
+        out.append(
+            '      <div class="offer reveal">\n'
+            '        <span class="day">{}</span>\n'
+            '        <div class="big">{}</div>\n'
+            "        <p>{}</p>\n"
+            "      </div>".format(esc(o.get("when")), esc(o.get("headline")), esc(o.get("details")))
+        )
+    return "\n".join(out)
+
+
+def render_gallery(gallery):
+    out = []
+    for p in gallery.get("photos") or []:
+        src = url(p.get("image"))
+        if not src:
+            continue
+        cap = esc(p.get("caption"))
+        out.append(
+            '      <figure data-cat="{}"><img src="{}" alt="{}" loading="lazy"><figcaption>{}</figcaption></figure>'.format(
+                esc(p.get("category") or "inn"), esc(src), cap, cap)
+        )
+    return "\n".join(out)
+
+
+def render_announcement(a):
+    text = str(a.get("text") or "").strip()
+    if not a.get("show") or not text:
+        return ""
+    link = url(a.get("link"))
+    more = ' <a href="{}">Find out more</a>'.format(esc(link)) if link else ""
+    return '<div class="announcement" role="status"><div class="wrap">{}{}</div></div>'.format(esc(text), more)
+
+
+# ---------- Build ----------
+
+def build():
+    hours, menus, offers = load("hours"), load("menus"), load("offers")
+    gallery, announcement = load("gallery"), load("announcement")
+
+    banner = render_announcement(announcement)
+    preview_strip = (
+        '<div class="preview-strip">Concept redesign: not the official website. '
+        '<a href="{}">Visit the real site</a></div>\n'.format(OFFICIAL_SITE) if PREVIEW else ""
+    )
+    tokens = {
+        "announcement": preview_strip + banner,
+        "robots": '<meta name="robots" content="noindex, nofollow">\n' if PREVIEW else "",
+        "hours_cards": render_hours_cards(hours),
+        "footer_hours": render_footer_hours(hours),
+        "contact_hours": render_contact_hours(hours),
+        "menu_cards": render_menu_cards(menus),
+        "gallery": render_gallery(gallery),
+    }
+    for key in HOURS_LABELS:
+        tokens["hours:" + key] = render_hours_dl(hours.get(key))
+        tokens["hours_text:" + key] = render_hours_text(hours.get(key))
+    for key in ("flaming_crust", "no55_food", "no55_drinks", "whats_on"):
+        tokens["menu:" + key] = esc(url(menus.get(key)) or "menus.html")
+    for key in ("white_horse", "flaming_crust"):
+        tokens["offers:" + key] = render_offers(offers.get(key))
+
+    head = (SRC / "layout" / "head.html").read_text(encoding="utf-8")
+    foot = (SRC / "layout" / "foot.html").read_text(encoding="utf-8")
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+
+    for slug, (title, desc, body_class) in PAGES.items():
+        classes = " ".join(c for c in (body_class, "has-announcement" if banner else "",
+                                       "has-preview" if PREVIEW else "") if c)
+        page = head + (SRC / "pages" / (slug + ".html")).read_text(encoding="utf-8") + foot
+        page = (page.replace("{{TITLE}}", esc(title)).replace("{{DESC}}", esc(desc))
+                    .replace("{{BODYCLASS}}", classes))
+        page = page.replace('<a href="{}.html">'.format(slug), '<a href="{}.html" aria-current="page">'.format(slug), 1)
+
+        def fill(match):
+            name = match.group(1)
+            if name not in tokens:
+                raise SystemExit("Unknown placeholder {{%s}} in src/pages/%s.html" % (name, slug))
+            return tokens[name]
+
+        page = re.sub(r"\{\{([a-z0-9_:]+)\}\}", fill, page)
+        (OUT / (slug + ".html")).write_text(page, encoding="utf-8")
+
+    for d in STATIC_DIRS:
+        if (ROOT / d).exists():
+            shutil.copytree(ROOT / d, OUT / d)
+
+    # /admin sends the owner to Pages CMS, where they sign in and edit content.
+    (OUT / "admin").mkdir()
+    (OUT / "admin" / "index.html").write_text(
+        '<!doctype html><meta charset="utf-8"><title>Website admin</title>'
+        '<meta http-equiv="refresh" content="0; url={0}">'
+        '<p>Taking you to the website editor… <a href="{0}">Continue</a></p>'.format(CMS_URL),
+        encoding="utf-8",
+    )
+
+    print("Built {} pages into {}{}".format(len(PAGES), OUT.relative_to(ROOT), " (preview mode)" if PREVIEW else ""))
+    for w in sorted(set(warnings)):
+        print("  warning: " + w)
+
+
+def serve(port=8000):
+    import functools
+    import http.server
+
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
+    print("Preview at http://localhost:{}  (Ctrl+C to stop)".format(port))
+    http.server.ThreadingHTTPServer(("127.0.0.1", port), handler).serve_forever()
+
+
+if __name__ == "__main__":
+    build()
+    if "--serve" in sys.argv:
+        serve()

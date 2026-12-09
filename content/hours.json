@@ -1,0 +1,16 @@
+{
+  "bar": [
+    { "days": "Every day", "times": "12pm – late" }
+  ],
+  "restaurant": [
+    { "days": "Mon – Sat", "times": "12pm – 9pm" },
+    { "days": "Sunday", "times": "12pm – 8pm" }
+  ],
+  "flaming_crust": [
+    { "days": "Wed – Fri", "times": "5pm – 9pm" },
+    { "days": "Saturday", "times": "5pm – 9.30pm" }
+  ],
+  "no55": [
+    { "days": "Every day", "times": "12pm – late" }
+  ]
+}

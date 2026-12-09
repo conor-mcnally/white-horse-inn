@@ -1,0 +1,269 @@
+# Pages CMS configuration: the forms the owner uses to update the website.
+# Docs: https://pagescms.org/docs/configuration/
+# Every save commits to GitHub; the host rebuilds the site (python3 build.py) and it is live about a minute later.
+
+media:
+  - name: photos
+    label: Photos
+    input: images
+    output: /images
+    categories: [image]
+    rename: safe
+    maxsize: 8MB
+  - name: menus
+    label: Menu PDFs
+    input: menus
+    output: /menus
+    extensions: [pdf]
+    rename: safe
+    maxsize: 20MB
+
+content:
+  - name: menus
+    label: Menus
+    type: file
+    path: content/menus.json
+    fields:
+      - name: white_horse
+        label: White Horse menus
+        description: The menus shown on the Menus page, in this order. Upload the new PDF to replace an old one.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{title}'
+        fields:
+          - name: title
+            label: Menu name
+            type: string
+            required: true
+          - name: note
+            label: Short description
+            description: One short line, e.g. "Served every day"
+            type: string
+            options:
+              maxlength: 40
+          - name: pdf
+            label: Menu PDF
+            type: file
+            required: true
+            options:
+              media: menus
+              extensions: [pdf]
+          - name: highlight
+            label: Highlight this menu
+            description: Shows it in dark green so it stands out, e.g. the Christmas menu.
+            type: boolean
+            default: false
+      - name: flaming_crust
+        label: Flaming Crust menu
+        type: file
+        required: true
+        options:
+          media: menus
+          extensions: [pdf]
+      - name: no55_food
+        label: No.55 food menu
+        type: file
+        required: true
+        options:
+          media: menus
+          extensions: [pdf]
+      - name: no55_drinks
+        label: No.55 drinks list
+        type: file
+        required: true
+        options:
+          media: menus
+          extensions: [pdf]
+      - name: whats_on
+        label: What's On (events PDF)
+        description: Linked from the What's On tile on the homepage.
+        type: file
+        required: true
+        options:
+          media: menus
+          extensions: [pdf]
+
+  - name: offers
+    label: Offers
+    type: file
+    path: content/offers.json
+    fields:
+      - name: white_horse
+        label: White Horse offers
+        description: Shown on the Menus page.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{when}: {headline}'
+        fields:
+          - name: when
+            label: When
+            description: e.g. "Every Wednesday" or "Sundays before 4pm"
+            type: string
+            required: true
+          - name: headline
+            label: Headline
+            description: Keep it short, e.g. "2 for £20"
+            type: string
+            required: true
+            options:
+              maxlength: 30
+          - name: details
+            label: Details
+            type: text
+      - name: flaming_crust
+        label: Flaming Crust offers
+        description: Shown on the Flaming Crust page.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{when}: {headline}'
+        fields:
+          - name: when
+            label: When
+            description: e.g. "Every Wednesday" or "Sundays before 4pm"
+            type: string
+            required: true
+          - name: headline
+            label: Headline
+            description: Keep it short, e.g. "2 for £20"
+            type: string
+            required: true
+            options:
+              maxlength: 30
+          - name: details
+            label: Details
+            type: text
+
+  - name: hours
+    label: Opening hours
+    type: file
+    path: content/hours.json
+    fields:
+      - name: bar
+        label: Bar
+        type: object
+        list:
+          collapsible:
+            summary: '{days}: {times}'
+        fields:
+          - name: days
+            label: Days
+            description: e.g. "Mon – Sat" or "Every day"
+            type: string
+            required: true
+          - name: times
+            label: Times
+            description: e.g. "12pm – 9pm"
+            type: string
+            required: true
+      - name: restaurant
+        label: Restaurant (food served)
+        type: object
+        list:
+          collapsible:
+            summary: '{days}: {times}'
+        fields:
+          - name: days
+            label: Days
+            description: e.g. "Mon – Sat" or "Every day"
+            type: string
+            required: true
+          - name: times
+            label: Times
+            description: e.g. "12pm – 9pm"
+            type: string
+            required: true
+      - name: flaming_crust
+        label: The Flaming Crust
+        type: object
+        list:
+          collapsible:
+            summary: '{days}: {times}'
+        fields:
+          - name: days
+            label: Days
+            description: e.g. "Mon – Sat" or "Every day"
+            type: string
+            required: true
+          - name: times
+            label: Times
+            description: e.g. "12pm – 9pm"
+            type: string
+            required: true
+      - name: no55
+        label: No.55
+        type: object
+        list:
+          collapsible:
+            summary: '{days}: {times}'
+        fields:
+          - name: days
+            label: Days
+            description: e.g. "Mon – Sat" or "Every day"
+            type: string
+            required: true
+          - name: times
+            label: Times
+            description: e.g. "12pm – 9pm"
+            type: string
+            required: true
+
+  - name: announcement
+    label: Announcement banner
+    type: file
+    path: content/announcement.json
+    fields:
+      - name: show
+        label: Show the banner
+        description: Turn on to show a strip across the top of every page, e.g. Christmas opening hours or a closure.
+        type: boolean
+      - name: text
+        label: Message
+        type: string
+        options:
+          maxlength: 90
+      - name: link
+        label: Link (optional)
+        description: A page to link to, e.g. "/menus.html", or a full web address.
+        type: string
+
+  - name: gallery
+    label: Gallery
+    type: file
+    path: content/gallery.json
+    fields:
+      - name: photos
+        label: Photos
+        description: Shown on the Gallery page, in this order. Drag to reorder.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{caption}'
+        fields:
+          - name: image
+            label: Photo
+            type: image
+            required: true
+            options:
+              media: photos
+          - name: caption
+            label: Caption
+            type: string
+            required: true
+          - name: category
+            label: Section
+            type: select
+            required: true
+            default: inn
+            options:
+              values:
+                - { value: inn, label: The Inn }
+                - { value: food, label: Food }
+                - { value: crust, label: Flaming Crust }
+                - { value: no55, label: No.55 }

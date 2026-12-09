@@ -1,0 +1,134 @@
+{
+  "photos": [
+    {
+      "image": "/images/hero-outside.jpg",
+      "caption": "The White Horse Inn on Main Street",
+      "category": "inn"
+    },
+    {
+      "image": "/images/no55-hero.webp",
+      "caption": "Inside No.55",
+      "category": "no55"
+    },
+    {
+      "image": "/images/beef-arancini.webp",
+      "caption": "Beef arancini",
+      "category": "food"
+    },
+    {
+      "image": "/images/wh-interior.webp",
+      "caption": "The bar",
+      "category": "inn"
+    },
+    {
+      "image": "/images/fc-pizza-1.jpg",
+      "caption": "Wood-fired pizza",
+      "category": "crust"
+    },
+    {
+      "image": "/images/goats-cheese.webp",
+      "caption": "Goat's cheese starter",
+      "category": "food"
+    },
+    {
+      "image": "/images/steak.webp",
+      "caption": "Steak",
+      "category": "food"
+    },
+    {
+      "image": "/images/no55-1.webp",
+      "caption": "The bar at No.55",
+      "category": "no55"
+    },
+    {
+      "image": "/images/fc-wings.jpg",
+      "caption": "Wings",
+      "category": "crust"
+    },
+    {
+      "image": "/images/stairs.jpg",
+      "caption": "The stairs to the balcony",
+      "category": "inn"
+    },
+    {
+      "image": "/images/curry.webp",
+      "caption": "Curry",
+      "category": "food"
+    },
+    {
+      "image": "/images/no55-food.jpg",
+      "caption": "Small plates at No.55",
+      "category": "no55"
+    },
+    {
+      "image": "/images/fc-pizza-beer.webp",
+      "caption": "Pizza and beer",
+      "category": "crust"
+    },
+    {
+      "image": "/images/chicken-dinner.webp",
+      "caption": "Chicken dinner",
+      "category": "food"
+    },
+    {
+      "image": "/images/fc-ribs.jpg",
+      "caption": "Ribs",
+      "category": "crust"
+    },
+    {
+      "image": "/images/no55-3.webp",
+      "caption": "No.55",
+      "category": "no55"
+    },
+    {
+      "image": "/images/pudding.jpg",
+      "caption": "Pudding",
+      "category": "food"
+    },
+    {
+      "image": "/images/fc-nachos.jpg",
+      "caption": "Nachos",
+      "category": "crust"
+    },
+    {
+      "image": "/images/outside-square.webp",
+      "caption": "Outside the Inn",
+      "category": "inn"
+    },
+    {
+      "image": "/images/fc-pizza-2.jpg",
+      "caption": "Pizza",
+      "category": "crust"
+    },
+    {
+      "image": "/images/no55-4.webp",
+      "caption": "No.55 interior",
+      "category": "no55"
+    },
+    {
+      "image": "/images/fc-dessert.jpg",
+      "caption": "Dessert",
+      "category": "crust"
+    },
+    {
+      "image": "/images/fc-pizza-3.jpg",
+      "caption": "Fresh from the oven",
+      "category": "crust"
+    },
+    {
+      "image": "/images/fc-choc-cake.jpg",
+      "caption": "Chocolate cake",
+      "category": "crust"
+    },
+    {
+      "image": "/images/whats-on.webp",
+      "caption": "What's on",
+      "category": "inn"
+    },
+    {
+      "image": "/images/contact.webp",
+      "caption": "The White Horse",
+      "category": "inn"
+    }
+  ]
+}

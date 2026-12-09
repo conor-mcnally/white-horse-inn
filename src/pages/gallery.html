@@ -1,0 +1,29 @@
+<section class="hero page-hero" style="background-image:url('images/beef-arancini.webp');">
+  <div class="wrap">
+    <span class="eyebrow">Gallery</span>
+    <h1>A look around the Inn</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="gallery-filters" role="group" aria-label="Filter photos">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="inn" aria-pressed="false">The Inn</button>
+      <button data-filter="food" aria-pressed="false">Food</button>
+      <button data-filter="crust" aria-pressed="false">Flaming Crust</button>
+      <button data-filter="no55" aria-pressed="false">No.55</button>
+    </div>
+    <div class="gallery">
+{{gallery}}
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="lb-close" aria-label="Close">×</button>
+  <button class="lb-prev" aria-label="Previous photo">‹</button>
+  <img src="" alt="">
+  <button class="lb-next" aria-label="Next photo">›</button>
+  <p></p>
+</div>
