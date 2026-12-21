@@ -99,7 +99,7 @@ p { margin: 0 0 1.1em; }
 
 .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; }
 .nav a {
-  display: block; padding: 8px 12px;
+  display: block; padding: 8px 12px; white-space: nowrap;
   font-size: .78rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
   text-decoration: none; opacity: .88;
   border-bottom: 1px solid transparent;
@@ -118,7 +118,9 @@ p { margin: 0 0 1.1em; }
 .nav-open .nav-toggle span:nth-child(2) { opacity: 0; }
 .nav-open .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 960px) {
+/* The full menu needs about 1100px; below that it becomes the ☰ button. If a page is added
+   to the menu, check it still fits on one line just above this width. */
+@media (max-width: 1120px) {
   .nav-toggle { display: block; }
   .nav {
     position: fixed; inset: var(--header-h) 0 0 0;
@@ -143,6 +145,8 @@ p { margin: 0 0 1.1em; }
 .hero {
   position: relative;
   min-height: 92vh;
+  /* Keep the text clear of the fixed header (and the strip above it) on short screens */
+  padding-top: calc(var(--header-h) + var(--ann-h) + 24px);
   display: grid; place-items: end start;
   color: #fff;
   background: var(--ink) center / cover no-repeat;
@@ -486,9 +490,10 @@ form.contact-form { display: grid; gap: 18px; }
 }
 .announcement .wrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .announcement a { color: #fff; font-weight: 600; text-underline-offset: 3px; margin-left: 6px; }
-.has-announcement .site-header { top: var(--ann-h); }
-@media (max-width: 960px) {
-  .has-announcement .nav { top: calc(var(--header-h) + var(--ann-h)); }
+/* The header sits below whatever is above it: the announcement, the preview strip, or nothing (--ann-h: 0). */
+.site-header { top: var(--ann-h); }
+@media (max-width: 1120px) {
+  .nav { top: calc(var(--header-h) + var(--ann-h)); }
   .announcement { font-size: .78rem; }
 }
 

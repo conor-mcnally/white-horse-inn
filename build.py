@@ -309,6 +309,10 @@ def build():
         tokens["offers:" + key] = render_offers(offers.get(key))
     # The cocktail section, and where the "Cocktail menu" buttons go: to it, or to the drinks PDF if there are no cocktails.
     tokens["no55_cocktails"] = render_cocktails(cocktails, tokens["menu:no55_drinks"])
+    # The cocktails sit right under the "Creative mixology" text, so it only needs a button when they don't.
+    tokens["drinks_list_button"] = ("" if tokens["no55_cocktails"] else
+                                    '      <a class="btn btn-outline" href="{}" target="_blank" rel="noopener">Drinks list</a>\n'
+                                    .format(tokens["menu:no55_drinks"]))
     tokens["cocktails_link"] = ('href="#cocktails"' if tokens["no55_cocktails"] else
                                 'href="{}" target="_blank" rel="noopener"'.format(tokens["menu:no55_drinks"]))
     # No.55 has no offers yet, so its whole section only appears once one is added in the admin.
