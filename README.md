@@ -58,6 +58,7 @@ Go to **whitehorsesaintfield.com/admin** and sign in with your email.
 | Replace a menu | **Menus** | Find that menu's upload box (e.g. *White Horse: All Day Menu*), upload the new PDF or photo, **Save** |
 | Add a seasonal menu (e.g. Valentine's) | **Menus** | Under *Seasonal & extra menus*, press **Add an entry**, type the name, upload the file, **Save** |
 | Take a seasonal menu down | **Menus** | Remove it from *Seasonal & extra menus*, **Save** |
+| Change the No.55 cocktails | **No.55: Cocktails** | Add, edit or drag cocktails into order, **Save**. To start a section like *Margarita Classics*, type the heading on its first cocktail. To take one off for a while, switch off *Show on the website* instead of deleting it. The section resizes itself for however many there are, and disappears if none are showing |
 | Change an offer | **Offers** | Edit, add or remove an offer, **Save** |
 | Change opening hours | **Opening hours** | Edit the days and times, **Save** |
 | Post a notice (e.g. closures) | **Announcement banner** | Type the message, switch on **Show the banner**, **Save**. Switch it off afterwards |

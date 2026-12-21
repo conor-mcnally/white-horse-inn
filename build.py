@@ -53,7 +53,7 @@ PAGES = {
     "flaming-crust": ("The Flaming Crust | Wood-fired Pizza, Saintfield",
                       "Wood-fired pizza in the basement of the White Horse Inn, Saintfield. Midweek pizza offers, eat in or take away.", "theme-crust"),
     "no55": ("No.55 | Cocktails & Small Plates, Saintfield",
-             "No.55 at the White Horse Inn: a relaxed cocktail bar serving small sharing plates. Walk-ins only.", "theme-no55"),
+             "No.55 at the White Horse Inn, Saintfield: a relaxed cocktail bar with house signatures, margarita classics, gin serves and small sharing plates. Walk-ins only.", "theme-no55"),
     "gallery": ("Gallery | The White Horse Inn, Saintfield",
                 "Photos of the White Horse Inn, our food, the Flaming Crust and No.55.", ""),
     "contact": ("Contact Us | The White Horse Inn, Saintfield",
@@ -187,6 +187,60 @@ NO55_OFFERS = """<section class="section bg-green">
 """
 
 
+# The No.55 cocktail section. It's built from content/no55_cocktails.json and sized to however many
+# cocktails there are, so 2 look as deliberate as 30. With none, the section is left out entirely.
+COCKTAILS_SECTION = """<section class="section bg-green cocktail-menu" id="cocktails">
+  <div class="wrap center {width}">
+    <span class="eyebrow">No.55 drinks</span>
+    <h2>Cocktails</h2>
+{body}
+    <a class="btn btn-ghost" href="{pdf}" target="_blank" rel="noopener">Gins, wines &amp; full drinks list (PDF)</a>
+  </div>
+</section>
+"""
+
+
+def cocktail_columns(count):
+    """One centred column for a short list, two for a normal one, three for a long one."""
+    return 1 if count <= 3 else 2 if count <= 14 else 3
+
+
+def render_cocktails(menu, pdf):
+    """A cocktail with a "section" heading starts a new group; hidden or nameless ones are skipped."""
+    groups = [["", []]]
+    for d in menu.get("cocktails") or []:
+        # A heading starts its section even if the cocktail carrying it is hidden,
+        # so hiding that one doesn't move the rest of the section into the one above.
+        heading = str(d.get("section") or "").strip()
+        if heading:
+            groups.append([heading, []])
+        if d.get("show") is False or not str(d.get("name") or "").strip():
+            continue
+        price = str(d.get("price") or "").strip()
+        ingredients = str(d.get("ingredients") or "").strip()
+        groups[-1][1].append('        <li class="drink"><h3>{}{}</h3>{}</li>'.format(
+            esc(d.get("name")),
+            '<span class="drink-price">{}</span>'.format(esc(price)) if price else "",
+            "<p>{}</p>".format(esc(ingredients)) if ingredients else ""))
+    groups = [(title, drinks) for title, drinks in groups if drinks]
+    count = sum(len(drinks) for _, drinks in groups)
+    if not count:
+        return ""
+    cols = cocktail_columns(count)
+    lists = "\n".join(
+        '{}    <ul class="drinks">\n{}\n    </ul>'.format(
+            '    <h3 class="drink-group-title">{}</h3>\n'.format(esc(title)) if title else "", "\n".join(drinks))
+        for title, drinks in groups)
+    price = str(menu.get("price") or "").strip()
+    note = str(menu.get("footnote") or "").strip()
+    body = "\n".join(filter(None, [
+        '    <p class="cocktail-price">{}</p>'.format(esc(price)) if price else "",
+        '    <div class="drink-list cols-{}">\n{}\n    </div>'.format(cols, lists),
+        '    <p class="cocktail-note">{}</p>'.format(esc(note)) if note else "",
+    ]))
+    return COCKTAILS_SECTION.format(width="wide" if cols == 3 else "narrow", body=body, pdf=esc(pdf))
+
+
 def render_offers(offers):
     out = []
     for o in offers or []:
@@ -230,6 +284,7 @@ def render_announcement(a):
 def build():
     hours, menus, offers = load("hours"), load("menus"), load("offers")
     gallery, announcement = load("gallery"), load("announcement")
+    cocktails = load("no55_cocktails")
 
     banner = render_announcement(announcement)
     preview_strip = (
@@ -252,6 +307,10 @@ def build():
         tokens["menu:" + key] = esc(url(menus.get(key)) or "menus.html")
     for key in ("white_horse", "flaming_crust", "no55"):
         tokens["offers:" + key] = render_offers(offers.get(key))
+    # The cocktail section, and where the "Cocktail menu" buttons go: to it, or to the drinks PDF if there are no cocktails.
+    tokens["no55_cocktails"] = render_cocktails(cocktails, tokens["menu:no55_drinks"])
+    tokens["cocktails_link"] = ('href="#cocktails"' if tokens["no55_cocktails"] else
+                                'href="{}" target="_blank" rel="noopener"'.format(tokens["menu:no55_drinks"]))
     # No.55 has no offers yet, so its whole section only appears once one is added in the admin.
     tokens["offers_section:no55"] = (NO55_OFFERS.format(offers=tokens["offers:no55"])
                                      if tokens["offers:no55"] else "")

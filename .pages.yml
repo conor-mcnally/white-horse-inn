@@ -114,6 +114,60 @@ content:
           media: menus
           extensions: [pdf, jpg, jpeg, png]
 
+  - name: no55_cocktails
+    label: "No.55: Cocktails"
+    type: file
+    path: content/no55_cocktails.json
+    fields:
+      - name: price
+        label: Price line
+        description: Shown above the list, e.g. "All cocktails £10". Leave empty if each drink has its own price.
+        type: string
+        options:
+          maxlength: 40
+      - name: cocktails
+        label: Cocktails
+        description: Press **Add an entry** for a new cocktail, and drag them into the order you want. The website lays them out to suit however many there are.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{name}'
+        fields:
+          - name: name
+            label: Cocktail name
+            type: string
+            required: true
+            options:
+              maxlength: 50
+          - name: ingredients
+            label: Ingredients
+            description: e.g. "Absolut Vanilla, Frangelico, Coffee"
+            type: string
+            options:
+              maxlength: 160
+          - name: price
+            label: Price (optional)
+            description: Only if it's different from the price line, e.g. "£12".
+            type: string
+            options:
+              maxlength: 10
+          - name: section
+            label: Start a new section here (optional)
+            description: Type a heading, e.g. "Margarita Classics", to start a new section from this cocktail onwards. Leave empty otherwise.
+            type: string
+            options:
+              maxlength: 40
+          - name: show
+            label: Show on the website
+            description: Switch off to hide a cocktail for now (e.g. out of season) without deleting it.
+            type: boolean
+            default: true
+      - name: footnote
+        label: Note under the list (optional)
+        type: string
+        options:
+          maxlength: 120
   - name: offers
     label: Offers
     type: file
