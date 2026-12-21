@@ -11,8 +11,10 @@ css/ js/         ← styles and scripts
 images/          ← photos (the owner's uploads land here too)
 menus/           ← menu PDFs (the owner's uploads land here too)
 build.py         → combines all of the above into _site/
+scripts/read_cocktails.py ← reads the cocktails out of a new No.55 drinks list PDF
 .pages.yml       ← defines the admin forms
 .github/workflows/deploy.yml ← builds and publishes to GitHub Pages on every push
+.github/workflows/cocktails.yml ← runs read_cocktails.py when a menu is uploaded
 ```
 
 When the owner saves in Pages CMS, it commits to GitHub. GitHub Actions runs `python3 build.py` and publishes to GitHub Pages, and the change is live a minute or two later.
@@ -26,6 +28,16 @@ python3 build.py --serve     # build, then preview at http://localhost:8000
 Python 3.9 or newer, nothing to install. Edit the files in `src/`, `css/`, `js/` or `content/`, never `_site/`, which is rebuilt every time.
 
 Placeholders like `{{menu_cards}}` in `src/` are filled from `content/` by `build.py`. A mistyped placeholder stops the build with an error, so a broken page never goes live. If a menu PDF or photo is missing, the build prints a warning and leaves that link out.
+
+### The No.55 cocktails read themselves from the drinks list
+
+When a new No.55 drinks list PDF is uploaded, `.github/workflows/cocktails.yml` runs `scripts/read_cocktails.py`, which reads the cocktail page and updates `content/no55_cocktails.json` (the **No.55: Cocktails** admin form), then republishes. It reads the fonts the PDF records: bold names, italic ingredients, a larger bold section heading, and the small "£" price line. The top of the script explains the details. It uses no AI and no paid service, and the PDF library's versions are pinned in `scripts/requirements.txt`.
+
+It only re-reads when the drinks list changes, so hand edits in the form stay until the next new list, and cocktails switched off in the form stay off. If a PDF doesn't fit the usual design (for example after a full menu redesign), it changes nothing and the run fails. The failure shows in GitHub Actions and in the `sites` dashboard, and the site keeps the previous list.
+
+```sh
+uv run --with-requirements scripts/requirements.txt python scripts/read_cocktails.py --check   # read the current PDF, write nothing
+```
 
 ## Security
 
@@ -58,7 +70,7 @@ Go to **whitehorsesaintfield.com/admin** and sign in with your email.
 | Replace a menu | **Menus** | Find that menu's upload box (e.g. *White Horse: All Day Menu*), upload the new PDF or photo, **Save** |
 | Add a seasonal menu (e.g. Valentine's) | **Menus** | Under *Seasonal & extra menus*, press **Add an entry**, type the name, upload the file, **Save** |
 | Take a seasonal menu down | **Menus** | Remove it from *Seasonal & extra menus*, **Save** |
-| Change the No.55 cocktails | **No.55: Cocktails** | Add, edit or drag cocktails into order, **Save**. To start a section like *Margarita Classics*, type the heading on its first cocktail. To take one off for a while, switch off *Show on the website* instead of deleting it. The section resizes itself for however many there are, and disappears if none are showing |
+| Change the No.55 cocktails | **Menus**, then **No.55: Cocktails** if needed | Usually nothing: upload the new No.55 drinks list under **Menus** and the cocktails update themselves a couple of minutes later. To change them by hand, add, edit or drag cocktails into order under **No.55: Cocktails**, **Save**. To start a section like *Margarita Classics*, type the heading on its first cocktail. To take one off for a while, switch off *Show on the website* instead of deleting it. The section resizes itself for however many there are, and disappears if none are showing |
 | Change an offer | **Offers** | Edit, add or remove an offer, **Save** |
 | Change opening hours | **Opening hours** | Edit the days and times, **Save** |
 | Post a notice (e.g. closures) | **Announcement banner** | Type the message, switch on **Show the banner**, **Save**. Switch it off afterwards |

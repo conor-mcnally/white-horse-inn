@@ -1,0 +1,49 @@
+# When the owner uploads a new No.55 drinks list under Menus, this reads the cocktails out of
+# it (scripts/read_cocktails.py), saves them to the "No.55: Cocktails" list and republishes the
+# site. Free: no API, nothing to renew.
+#
+# If the PDF doesn't match the usual design closely enough to trust, nothing is changed, the
+# site keeps the previous list, and this run fails (red cross here, and in the `sites` dashboard).
+# The owner can always edit the list by hand in the admin instead.
+name: Read cocktail menu
+
+on:
+  push:
+    branches: [main]
+    paths: [content/menus.json, "menus/**"]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Re-read the drinks list even if it hasn't changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save the updated cocktail list
+  actions: write    # to start "Deploy site" afterwards (a push made from here doesn't start it)
+
+concurrency:
+  group: cocktails
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install --disable-pip-version-check --no-deps -r scripts/requirements.txt
+      - run: python3 scripts/read_cocktails.py ${{ inputs.force && '--force' || '' }}
+      - name: Save the list and republish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add content/no55_cocktails.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update the No.55 cocktails from the new drinks list"
+          git pull --rebase --quiet origin main
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

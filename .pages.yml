@@ -118,6 +118,7 @@ content:
     label: "No.55: Cocktails"
     type: file
     path: content/no55_cocktails.json
+    description: This list fills itself in from the cocktail page whenever you upload a new **No.55 drinks list** under Menus. You can still change anything here, and your changes stay until the next new drinks list.
     fields:
       - name: price
         label: Price line
@@ -168,6 +169,11 @@ content:
         type: string
         options:
           maxlength: 120
+      - name: source
+        label: Drinks list this was read from
+        description: Filled in automatically, so the list is only re-read when a new drinks list is uploaded.
+        type: string
+        hidden: true
   - name: offers
     label: Offers
     type: file

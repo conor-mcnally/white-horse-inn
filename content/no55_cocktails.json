@@ -2,27 +2,6 @@
   "price": "All cocktails £10",
   "cocktails": [
     {
-      "name": "No.55 Signature",
-      "ingredients": "Havana Club 7yo, Orange Juice, Pineapple, Lemon, Egg White, Cherry Syrup",
-      "price": "",
-      "section": "",
-      "show": true
-    },
-    {
-      "name": "Hazelnut Espresso Martini",
-      "ingredients": "Absolut Vanilla, Frangelico, Hazelnut Syrup, Coffee",
-      "price": "",
-      "section": "",
-      "show": true
-    },
-    {
-      "name": "Parma Violet",
-      "ingredients": "Beefeater, Crème de Violette Liqueur, Lemon, Sugar, Egg White",
-      "price": "",
-      "section": "",
-      "show": true
-    },
-    {
       "name": "Apple & Elderflower Daiquiri",
       "ingredients": "Havana Club 3yo, Elderflower Liqueur, Apple Juice, Lime, Sugar",
       "price": "",
@@ -72,6 +51,27 @@
       "show": true
     },
     {
+      "name": "No.55 Signature",
+      "ingredients": "Havana Club 7yo, Orange Juice, Pineapple, Lemon, Egg White, Cherry Syrup",
+      "price": "",
+      "section": "",
+      "show": true
+    },
+    {
+      "name": "Hazelnut Espresso Martini",
+      "ingredients": "Absolut Vanilla, Frangelico, Hazelnut Syrup, Coffee",
+      "price": "",
+      "section": "",
+      "show": true
+    },
+    {
+      "name": "Parma Violet",
+      "ingredients": "Beefeater, Crème de Violette Liqueur, Lemon, Sugar, Egg White",
+      "price": "",
+      "section": "",
+      "show": true
+    },
+    {
       "name": "Margarita",
       "ingredients": "Olmeca Silver Tequila, Cointreau, Lime, Sugar",
       "price": "",
@@ -93,5 +93,6 @@
       "show": true
     }
   ],
-  "footnote": "Other cocktails available on request. Speak to your bartender."
+  "footnote": "Other cocktails available on request, speak to your bartender.",
+  "source": "/menus/no55-drinks-list-dec26.pdf sha256:d920f425e96e673372a6438ea29b8359357e7b6936bf4b68eee56b042fac8b1b"
 }
