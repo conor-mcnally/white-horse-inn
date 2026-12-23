@@ -359,10 +359,11 @@ p { margin: 0 0 1.1em; }
 .notice .dot { width: 8px; height: 8px; border-radius: 50%; background: #7fd18f; box-shadow: 0 0 0 4px rgba(127,209,143,.2); }
 
 /* ---------- Contact ---------- */
-.contact-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 80px); }
-@media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 80px); }
+@media (max-width: 860px) { .contact-grid { grid-template-columns: minmax(0, 1fr); } }
 .contact-list { list-style: none; padding: 0; margin: 0 0 32px; }
-.contact-list li { padding: 16px 0; border-bottom: 1px solid var(--stone); display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.contact-list li { padding: 16px 0; border-bottom: 1px solid var(--stone); display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; overflow-wrap: anywhere; }
+@media (max-width: 440px) { .contact-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 .contact-list .k { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding-top: 4px; }
 .contact-list a { text-decoration: none; border-bottom: 1px solid var(--brass); }
 
@@ -374,8 +375,8 @@ form.contact-form { display: grid; gap: 18px; }
 }
 .field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--brass); outline-offset: 1px; border-color: var(--brass); }
 .field textarea { min-height: 160px; resize: vertical; }
-.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-@media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
+.row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 560px) { .row-2 { grid-template-columns: minmax(0, 1fr); } }
 .form-note { font-size: .88rem; color: var(--muted); margin: 0; }
 
 .map { width: 100%; aspect-ratio: 16/7; border: 0; display: block; filter: grayscale(.35) contrast(1.05); }
